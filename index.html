@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>LEGO MOC AR Studio</title>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --bg: #050505;
+            --gpu: translate3d(0,0,0);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: -apple-system, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* Interactive Photo Box */
+        .interactive-stage {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid #333;
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+            transform: var(--gpu);
+            transition: transform 0.1s ease, border-color 0.4s ease;
+            cursor: pointer;
+        }
+
+        #preview-image {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 20px;
+            display: none;
+            object-fit: contain;
+        }
+
+        .upload-label {
+            color: #666;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .is-active {
+            border-color: var(--neon);
+            box-shadow: 0 0 25px rgba(0, 242, 255, 0.3);
+        }
+
+        /* Buttons Area */
+        .ui-panel {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 280px;
+        }
+
+        .btn {
+            padding: 18px;
+            border-radius: 15px;
+            border: none;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-upload { background: #222; color: white; border: 1px solid #444; }
+
+        /* The Fixed AR Button */
+        .btn-ar { 
+            background: var(--neon); 
+            color: black; 
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.5);
+            display: none; /* Shows up after you pick a photo */
+        }
+
+        #file-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="stage" class="interactive-stage" onclick="document.getElementById('file-input').click()">
+        <label for="file-input" class="upload-label" id="label">
+            <span style="font-size: 3rem; color:var(--neon)">+</span><br><br>TAP TO UPLOAD YOUR LEGO CAR
+        </label>
+        <img id="preview-image" src="" alt="Lego Car">
+    </div>
+
+    <div class="ui-panel">
+        <input type="file" id="file-input" accept="image/*">
+        
+        <a id="ar-link" rel="ar" href="car.usdz" class="btn btn-ar">
+            🚀 VIEW IN YOUR ROOM
+        </a>
+
+        <button class="btn btn-upload" onclick="document.getElementById('file-input').click()">
+            CHANGE PHOTO
+        </button>
+    </div>
+
+    <script>
+        const input = document.getElementById('file-input');
+        const img = document.getElementById('preview-image');
+        const label = document.getElementById('label');
+        const stage = document.getElementById('stage');
+        const arBtn = document.getElementById('ar-link');
+
+        // Handle the photo upload
+        input.onchange = () => {
+            const [file] = input.files;
+            if (file) {
+                img.src = URL.createObjectURL(file);
+                img.style.display = 'block';
+                label.style.display = 'none';
+                arBtn.style.display = 'block'; 
+                stage.classList.add('is-active');
+            }
+        };
+
+        // iPad Tilt Interactivity
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 15;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 15;
+            stage.style.transform = `rotateY(${xAxis}deg) rotateX(${-yAxis}deg)`;
+        });
+
+        // Reset when not touching
+        document.addEventListener('touchend', () => stage.style.transform = `rotateY(0) rotateX(0)`);
+    </script>
+</body>
+</html>
